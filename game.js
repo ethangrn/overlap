@@ -21,7 +21,17 @@ function deal(level){
     const use=shuffle(range(v.length)).slice(0,g.pics);
     return shuffle(range(g.n/2).flatMap(i=>[use[i%use.length],use[i%use.length]]));
   });
-  return range(g.n).map(i=>layers.map(l=>l[i]));
+  const tiles=range(g.n).map(i=>layers.map(l=>l[i]));
+  // no two tiles may be exact twins. Swapping pictures between tiles keeps every count even.
+  const twins=()=>tiles.filter((t,i)=>tiles.findIndex(u=>u.join()===t.join())!==i);
+  const swap=(a,b,l)=>{[a[l],b[l]]=[b[l],a[l]]};
+  for(let tries=0,d=twins();d.length&&tries<20000;tries++){
+    const a=d[Math.random()*d.length|0], b=tiles[Math.random()*g.n|0], l=Math.random()*g.layers|0;
+    swap(a,b,l);
+    const after=twins();
+    if(after.length>d.length)swap(a,b,l);else d=after;
+  }
+  return tiles;
 }
 const empty=t=>t.every(v=>v<0);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
@@ -129,7 +139,9 @@ const SKIP_EVERY=330, IDLE=120000;
 let lastTap=0, sure=0;
 function drawSkip(){
   const left=SKIP_EVERY-s.play, b=$('skip');
-  b.textContent=sure?'Tap to skip':`Skip ×${s.skips} · ${left/60|0}:${String(left%60).padStart(2,'0')}`;
+  const time=`${left/60|0}:${String(left%60).padStart(2,'0')}`;
+  b.textContent=sure?'Tap again':s.skips?`⏭ Skip ×${s.skips} · ${time}`:`⏭ ${time}`;
+  b.setAttribute('aria-label',s.skips?`Skip level, ${s.skips} saved`:`Next skip in ${time}`);
   b.classList.toggle('confirm',!!sure);
   b.setAttribute('aria-disabled',!s.skips);
 }

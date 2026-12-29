@@ -111,8 +111,19 @@ const move=(x,y,v,k=1,a=0)=>`<g transform="translate(${x} ${y}) rotate(${a}) sca
 // ten ways to lay out the middle picture: [angles, size]
 const SPOTS=[[[0,120,240],1.15],[[0,90,180,270],1.05],[[45,135,225,315],1.15],[[0,72,144,216,288],1.08],[[0,60,120,180,240,300],.95],
  [[60,180,300],1.25],[[0,180],1.45],[[90,270],1.45],[[36,108,180,252,324],1.08],[[30,90,150,210,270,330],.95]];
+// level 1 is the easy one to read: one big picture in a simple frame
+const FRAME='#ffffffb0';
+const FIRST=[
+ '1d3a8a 5b21a6 0f6b66 8f1d45 1f6b34 3f3f52'.split(' ').map(c=>full('#'+c)+turn(4,O(10,10,2,FRAME))),
+ [ring(50,50,39,FRAME,4),ring(50,50,39,FRAME,4,'stroke-dasharray="14 6.4"'),
+  `<rect x="12" y="12" width="76" height="76" rx="6" fill="none" stroke="${FRAME}" stroke-width="4"/>`,
+  `<path d="M50 5L95 50L50 95L5 50Z" fill="none" stroke="${FRAME}" stroke-width="4"/>`,
+  turn(4,O(50,11,7,FRAME)),turn(4,S('M10 28V10H28',FRAME,5))],
+ ['#7fd4ff','#9dff57','#ffd36b','#ffe566','#fff3c4','#ff8ac4'].map((c,i)=>move(50,50,PICS[0][i](c),2.4)),
+ [0,1,2,3,4,5].map(i=>O(50,50,8,'#000')+move(50,50,BITS[i]('#fff'),.9))
+];
 // hand-made levels keep their own sets
-const HANDMADE={2:SPACE,4:STARS,11:MONSTERS,21:CRYSTALS,31:NEON,61:FLOWERS,71:GEARS,81:WEATHER};
+const HANDMADE={1:FIRST,2:SPACE,4:STARS,11:MONSTERS,21:CRYSTALS,31:NEON,61:FLOWERS,71:GEARS,81:WEATHER};
 const made={};
 function levelSet(level){
   const n=(level-1)%100+1;

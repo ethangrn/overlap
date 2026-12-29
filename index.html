@@ -17,13 +17,14 @@
 </head>
 <body>
 <main>
-<header><h1>Overlap</h1><div class="actions"><button id="mapbtn">Map</button><button id="skip"></button><button id="new">Restart</button></div></header>
+<header><button id="mapbtn" aria-label="Level map"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></button><h1>Overlap</h1><button id="new">Restart</button></header>
 <div class="stats">
 <div><b id="level">1</b><span>Level</span></div>
 <div><b id="combo">0</b><span>Combo</span></div>
 <div><b id="best">0</b><span>Best combo</span></div>
 </div>
 <div id="board" role="group" aria-label="Game board"></div>
+<button id="skip"></button>
 <noscript>Overlap needs JavaScript to run.</noscript>
 <p id="msg" aria-live="polite"></p>
 </main>

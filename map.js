@@ -54,7 +54,7 @@ function cliff(left,depth,f,seed0){
   let seed=seed0;
   const r=(a,b)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a)|0;
   const pts=range(FULL/60+1).map(i=>`${left?r(8,depth):360-r(8,depth)},${i*60}`);
-  return poly(`${left?0:360},0 ${pts.join(' ')} ${left?0:360},${FULL}`,f);
+  return poly(`${left?0:360},0 ${pts.join(' ')} ${left?0:360},${FULL+32}`,f);
 }
 // stars, landmark and props for one world
 function scenery(w){
@@ -75,10 +75,10 @@ function scenery(w){
 function mapSvg(level){
   const here=Math.min(level,FULL/STEP);
   const defs=blend('sky',0)+blend('back',2)+blend('front',3);
-  const worlds=rect(0,0,360,FULL,'url(#sky)')+cliff(true,62,'url(#back)',5)+cliff(false,62,'url(#back)',9)+cliff(true,30,'url(#front)',21)+cliff(false,30,'url(#front)',33)+WORLDS.map((x,w)=>scenery(w)).join('');
+  const worlds=rect(0,0,360,FULL+32,'url(#sky)')+cliff(true,62,'url(#back)',5)+cliff(false,62,'url(#back)',9)+cliff(true,30,'url(#front)',21)+cliff(false,30,'url(#front)',33)+WORLDS.map((x,w)=>scenery(w)).join('');
 // a gate with the world's name where each world starts
   const gates=WORLDS.map(([name,,glow],w)=>{
-    const y=FULL-w*TALL-10;
+    const y=w?FULL-w*TALL-10:FULL+12;
     return rect(56,y-13,248,23,'#000000cc',11)+`<rect x="56" y="${y-13}" width="248" height="23" rx="11" fill="none" stroke="${glow}" stroke-width="2"/>`+[72,288].map(x=>star(5,7,3,glow,`transform="translate(${x-50} ${y-51})"`)).join('')+`<text x="180" y="${y+3}" class="world" fill="${glow}">WORLD ${w+1} · ${name.toUpperCase()}</text>`;
   }).join('');
   const d='M'+range(FULL/STEP).map(i=>{const p=spot(i+1);return p.x+' '+p.y}).join(' L');
@@ -88,5 +88,5 @@ function mapSvg(level){
     const face=done||now?glow:'#2a2d38';
     return `<g class="node${now?' now':''}" data-level="${n}">${now?halo2(p.x,p.y,52,'#ffffff')+ring(p.x,p.y,k+9,'#fff',4,'class="pulse"'):''}${oval2(p.x,p.y+7,k+2,k,'#000',.45)}${circ(p.x,p.y,k,face)}${oval2(p.x,p.y-k*.45,k*.62,k*.3,'#fff',done||now?.45:.12)}${ring(p.x,p.y,k,done||now?'#fff':'#8088a0',3)}${boss?poly(`${p.x-14},${p.y-k+1} ${p.x-17},${p.y-k-16} ${p.x-7},${p.y-k-8} ${p.x},${p.y-k-19} ${p.x+7},${p.y-k-8} ${p.x+17},${p.y-k-16} ${p.x+14},${p.y-k+1}`,'#ffd23f','stroke="#000" stroke-width="2"'):''}<text x="${p.x}" y="${p.y+6}" fill="${done||now?'#101217':'#c3c8d4'}">${done?'✓':n}</text></g>`;
   }).join('');
-  return `<svg viewBox="0 0 360 ${FULL}" role="img" aria-label="Level map, you are on level ${level}"><defs>${defs}</defs>${worlds}${path}${gates}${nodes}</svg>`;
+  return `<svg viewBox="0 0 360 ${FULL+32}" role="img" aria-label="Level map, you are on level ${level}"><defs>${defs}</defs>${worlds}${path}${gates}${nodes}</svg>`;
 }

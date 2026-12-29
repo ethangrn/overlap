@@ -1,8 +1,8 @@
 :root{--bg:#101217;--fg:#e8e6ec;--mut:#8b9db5;--btn:#1b222b;--line:#374557}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;user-select:none;-webkit-user-select:none;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-main{width:min(100%,460px,calc((100vh - 190px)*var(--r,.83)));min-width:260px}
-@supports(height:100dvh){main{width:min(100%,460px,calc((100dvh - 190px)*var(--r,.83)))}}
+main{width:min(100%,460px,calc((100vh - 225px)*var(--r,.83)));min-width:260px}
+@supports(height:100dvh){main{width:min(100%,460px,calc((100dvh - 225px)*var(--r,.83)))}}
 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 h1{font-size:22px}
 button{font:inherit;color:var(--fg);cursor:pointer}
@@ -21,13 +21,12 @@ button{font:inherit;color:var(--fg);cursor:pointer}
 body{touch-action:manipulation}
 button:focus-visible{outline:3px solid #89ffd2;outline-offset:2px}
 .tile[aria-disabled="true"]{cursor:default}
-#skip[aria-disabled="true"]{color:var(--mut)}
-.actions{display:flex;gap:5px}
-#skip{font-variant-numeric:tabular-nums}
-header .actions button{white-space:nowrap;font-size:12px;padding:6px 8px}
-header h1{font-size:19px}
-header{flex-wrap:wrap}
-header{gap:8px}
+header{gap:10px}
+header h1{font-size:20px;margin-right:auto}
+#mapbtn{display:grid;place-items:center;width:40px;height:40px;padding:0;border-radius:12px}
+#new{font-size:13px}
+#skip{display:block;margin:8px auto 0;padding:3px 10px;font-size:12px;color:var(--mut);background:transparent;font-variant-numeric:tabular-nums}
+#skip[aria-disabled="true"]{opacity:.6}
 #skip.confirm,#new.confirm{border-color:#d349a0}
 #map{position:fixed;inset:0;background:var(--bg);z-index:5}
 #map[hidden]{display:none}
