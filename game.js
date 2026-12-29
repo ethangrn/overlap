@@ -37,13 +37,13 @@ function load(){
   }catch(e){}
   return {...out,tiles:deal(out.level)};
 }
-// one colorway per level: [hue shift for the tiles, page color]. Repeats after the last one.
-const WAYS=[[0,'#101217'],[60,'#17101a'],[130,'#1a1012'],[190,'#181309'],[250,'#0d160f'],[310,'#0b1519']];
+// page color per level. The designs keep their own colors the first time through, then shift.
+const PAGES=['#101217','#17101a','#10180f','#0b1519','#181309','#1a1012','#0e1320','#130f1d','#0d1618','#0b0b0f'];
 // size the board and tint the colors for the current level
 function layout(){
   const g=cfg(s.level), css=document.documentElement.style;
   set=THEMES[(s.level-1)%THEMES.length];
-  const [hue,bg]=WAYS[(s.level-1)%WAYS.length];
+  const hue=Math.floor((s.level-1)/THEMES.length)*37%360, bg=PAGES[(s.level-1)%PAGES.length];
   css.setProperty('--hue',hue+'deg');
   css.setProperty('--bg',bg);
   css.setProperty('--c',g.c);

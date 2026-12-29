@@ -17,7 +17,7 @@ Open the link in Safari, tap Share, then Add to Home Screen.
 - `index.html`: page layout
 - `style.css`: looks
 - `art.js`: classic tile designs
-- `themes.js`: flower, space and ocean designs
+- `themes.js`: the other nine design sets
 - `game.js`: rules, levels, animations and saving
 - `sw.js`: offline support
 - `manifest.webmanifest`: app name, colors and icon
