@@ -47,33 +47,39 @@ const LOOKS=[
  ['#8fd0ff','#2f6fb5','#5d9fdc','#e3f1ff','#fff3b0',[cloud,at(0,0,cloud,.7),isle,fill('M4 -22L-12 4H0L-6 26L16 -4H3L12 -22Z','#ffe27a')],at(0,0,halo2(0,-10,80,'#ffe27a')+line('M-70 30A70 70 0 0 1 70 30','#ff7a7a',6)+line('M-64 30A64 64 0 0 1 64 30','#ffd23f',6)+line('M-58 30A58 58 0 0 1 58 30','#6fe08a',6))+at(0,8,isle,1.5)],
  ['#000000','#140a2c','#0b0618','#1c0f38','#d9c2ff',[at(0,0,rock('#4d3a78','#2a1d4a')),at(0,0,rock('#6b4fa0','#3d2a66'),1.5),at(0,0,planet(13,'#6a5a8a','#2a1d4a')),line('M-22 14Q0 -2 24 -14','#b37bff',3)+circ(24,-14,4,'#fff')],hole]
 ];
-// a jagged cliff down one side of a world
-const ridge=(left,depth,c,r)=>{const pts=range(14).map(i=>`${left?r(8,depth):360-r(8,depth)},${i*TALL/13|0}`);return poly(`${left?0:360},0 ${pts.join(' ')} ${left?0:360},${TALL}`,c)};
-// scenery for one world, 360 wide and TALL high; the same every time
+// one sky and two cliffs run the whole way up, fading from each world's colors into the next
+const blend=(id,k)=>`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${FULL}" x2="0" y2="0">`+
+  LOOKS.map((l,w)=>[.22,.78].map((t,i)=>`<stop offset="${(w+t)/LOOKS.length}" stop-color="${k===0?l[1-i]:l[k]}"/>`).join('')).join('')+'</linearGradient>';
+function cliff(left,depth,f,seed0){
+  let seed=seed0;
+  const r=(a,b)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a)|0;
+  const pts=range(FULL/60+1).map(i=>`${left?r(8,depth):360-r(8,depth)},${i*60}`);
+  return poly(`${left?0:360},0 ${pts.join(' ')} ${left?0:360},${FULL}`,f);
+}
+// stars, landmark and props for one world
 function scenery(w){
   let seed=w*97+13;
   const r=(a,b)=>a+(seed=(seed*16807)%2147483647)/2147483647*(b-a)|0;
-  const [,,back,front,bit,props,big]=LOOKS[w], top=FULL-(w+1)*TALL;
+  const top=FULL-(w+1)*TALL, [,,,,bit,props,big]=LOOKS[w];
   // put big things on the opposite side from the path
   const away=(y,near,far)=>{const n=(FULL-top-y-STEP/2)/STEP+1;return Math.sin((n-1)*.9)>0?r(near,far):360-r(near,far)};
-  let v=ridge(true,62,back,r)+ridge(false,62,back,r)+ridge(true,30,front,r)+ridge(false,30,front,r);
-  v+=range(70).map(()=>circ(r(0,360),r(0,TALL),r(1,3),bit+'')).join('');
-  v+=range(8).map(i=>{const x=r(20,340),y=r(20,TALL-20);return at(x,y,line('M-6 0H6M0 -6V6',bit,1.5))}).join('');
+  // stars drift over into the next world so there's no edge
+  let v=range(80).map(()=>circ(r(0,360),r(-110,TALL+110),r(1,3),bit)).join('');
+  v+=range(8).map(()=>at(r(20,340),r(20,TALL-20),line('M-6 0H6M0 -6V6',bit,1.5))).join('');
   v+=at(away(390,62,82),390,big);
   v+=range(11).map(i=>{const y=44+i*68+r(-12,12);if(Math.abs(y-390)<100)return'';return at(away(y,34,82),y,props[(i+w)%props.length],r(8,12)/10,r(-7,7))}).join('');
-  return v;
+  // a couple of things peek in from the world below
+  if(w)v+=range(2).map(i=>{const y=TALL-95+i*55;return at(away(y,30,70),y,LOOKS[w-1][5][i],.65)}).join('');
+  return at(0,top,v);
 }
 function mapSvg(level){
   const here=Math.min(level,FULL/STEP);
-  const defs=LOOKS.map((l,w)=>grad('sky'+w,l[0],l[1])).join('');
-  const worlds=WORLDS.map(([name,,glow],w)=>{
-    const top=FULL-(w+1)*TALL;
-    return `<svg x="0" y="${top}" width="360" height="${TALL}" viewBox="0 0 360 ${TALL}">${rect(0,0,360,TALL,`url(#sky${w})`)}${scenery(w)}</svg>`;
-  }).join('');
-  // a gate with the world's name where each world starts
+  const defs=blend('sky',0)+blend('back',2)+blend('front',3);
+  const worlds=rect(0,0,360,FULL,'url(#sky)')+cliff(true,62,'url(#back)',5)+cliff(false,62,'url(#back)',9)+cliff(true,30,'url(#front)',21)+cliff(false,30,'url(#front)',33)+WORLDS.map((x,w)=>scenery(w)).join('');
+// a gate with the world's name where each world starts
   const gates=WORLDS.map(([name,,glow],w)=>{
     const y=FULL-w*TALL-10;
-    return line(`M0 ${y}H360`,glow,2)+rect(56,y-13,248,23,'#000000cc',11)+`<rect x="56" y="${y-13}" width="248" height="23" rx="11" fill="none" stroke="${glow}" stroke-width="2"/>`+[72,288].map(x=>star(5,7,3,glow,`transform="translate(${x-50} ${y-51})"`)).join('')+`<text x="180" y="${y+3}" class="world" fill="${glow}">WORLD ${w+1} · ${name.toUpperCase()}</text>`;
+    return rect(56,y-13,248,23,'#000000cc',11)+`<rect x="56" y="${y-13}" width="248" height="23" rx="11" fill="none" stroke="${glow}" stroke-width="2"/>`+[72,288].map(x=>star(5,7,3,glow,`transform="translate(${x-50} ${y-51})"`)).join('')+`<text x="180" y="${y+3}" class="world" fill="${glow}">WORLD ${w+1} · ${name.toUpperCase()}</text>`;
   }).join('');
   const d='M'+range(FULL/STEP).map(i=>{const p=spot(i+1);return p.x+' '+p.y}).join(' L');
   const path=line(d,'#00000088',17)+line(d,'#ffffff30',11)+`<path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="2 11" stroke-linecap="round"/>`;

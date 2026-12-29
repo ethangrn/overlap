@@ -43,8 +43,8 @@ const PAGES=['#101217','#17101a','#10180f','#0b1519','#181309','#1a1012','#0e132
 // size the board and tint the colors for the current level
 function layout(){
   const g=cfg(s.level), css=document.documentElement.style;
-  set=THEMES[(s.level-1)%THEMES.length];
-  const hue=Math.floor((s.level-1)/THEMES.length)*37%360, bg=PAGES[(s.level-1)%PAGES.length];
+  set=levelSet(s.level);
+  const hue=Math.floor((s.level-1)/100)*47%360, bg=PAGES[(s.level-1)%PAGES.length];
   css.setProperty('--hue',hue+'deg');
   css.setProperty('--bg',bg);
   css.setProperty('--c',g.c);
