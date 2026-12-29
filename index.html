@@ -24,10 +24,11 @@ button{font:inherit;color:var(--fg);cursor:pointer}
 #board{display:grid;grid-template-columns:repeat(var(--c,5),1fr);gap:6px}
 .tile{aspect-ratio:1;background:#000;border:0;border-radius:10px;box-shadow:0 0 0 1px #374557;overflow:hidden;position:relative;touch-action:manipulation}
 .tile svg{display:block;width:100%;height:100%}
+.tile{transition:transform .12s}
+.tile.sel{transform:scale(1.08);z-index:1}
+.tile .ghost{position:absolute;inset:0;pointer-events:none}
 .tile.sel::after{content:"";position:absolute;inset:0;border:4px solid #fff;border-radius:10px;box-shadow:inset 0 0 0 2px #000}
 .tile.empty{box-shadow:none;background:transparent;border:1px dashed var(--line);cursor:default}
-.tile.miss{animation:miss .3s}
-@keyframes miss{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 #msg{text-align:center;color:var(--mut);margin-top:10px;min-height:42px;font-size:14px}
 </style>
 </head>
@@ -139,23 +140,41 @@ function layout(){
     return b;
   }));
 }
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anim=(el,frames,opt)=>still?null:el.animate(frames,opt);
+const svg=(x,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
 function draw(){
   s.tiles.forEach((t,i)=>{
-    const b=board.children[i];
-    b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${t.map((v,l)=>v<0?'':ART[l][v]).join('')}</svg>`;
-    b.className='tile'+(empty(t)?' empty':'')+(s.sel===i?' sel':'');
+    const b=board.children[i], k=t.join();
+    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(t.map((v,l)=>v<0?'':ART[l][v]).join(''))}
+    b.classList.add('tile');
+    b.classList.toggle('empty',empty(t));
+    b.classList.toggle('sel',s.sel===i);
   });
   for(const k of ['level','combo','best'])$(k).textContent=s[k];
 }
+// matched pieces pop, then spin and shrink away
+function burst(i,pieces){
+  const b=board.children[i];
+  b.insertAdjacentHTML('beforeend',svg(pieces,'ghost'));
+  const g=b.lastElementChild;
+  const a=anim(g,[{transform:'none',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.25},{transform:'scale(.1) rotate(120deg)',opacity:0}],{duration:450,easing:'ease-in',fill:'forwards'});
+  if(a)a.onfinish=()=>g.remove();else g.remove();
+}
+const wait=i=>{const c=cfg(s.level).c;return (i%c+(i/c|0))*35};
+function dealIn(){[...board.children].forEach((b,i)=>anim(b,[{transform:'scale(.4) rotate(-20deg)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:wait(i),easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'}))}
+function wave(){[...board.children].forEach((b,i)=>anim(b,[{backgroundColor:'transparent'},{backgroundColor:'#00d684',transform:'scale(1.1)'},{backgroundColor:'transparent'}],{duration:420,delay:300+wait(i)}))}
+function shake(b){anim(b,[0,-6,6,-4,4,0].map(x=>({transform:`translateX(${x}px) scale(1.08)`})),{duration:320})}
 const hint=()=>'Tap a tile, then one that shares any part of its design.';
 function tap(i){
   if(busy||empty(s.tiles[i])||s.sel===i)return;
-  let miss=false;
+  let miss=false, gone='', from=null;
   if(s.sel===null){s.sel=i;$('msg').textContent='Now tap a tile that shares a picture with it.'}
   else{
     const a=s.tiles[s.sel], b=s.tiles[i];
     const shared=[0,1,2,3].filter(l=>a[l]>=0&&a[l]===b[l]);
     if(shared.length){
+      gone=shared.map(l=>ART[l][a[l]]).join(''); from=s.sel;
       shared.forEach(l=>a[l]=b[l]=-1);
       s.combo++; s.best=Math.max(s.best,s.combo);
       s.sel=empty(b)?null:i;
@@ -165,16 +184,19 @@ function tap(i){
   if(s.tiles.every(empty)){
     busy=true; $('msg').textContent=`Level ${s.level} cleared!`;
     setTimeout(()=>{
-      s.level++;s.tiles=deal(s.level);s.sel=null;busy=false;save();layout();draw();
+      s.level++;s.tiles=deal(s.level);s.sel=null;busy=false;save();layout();draw();dealIn();
       $('msg').textContent=s.level===2?'Level 2: centers join in.':`Level ${s.level}. Go!`;
-    },900);
+    },1200);
   }
   save(); draw();
-  if(miss)board.children[i].classList.add('miss');
+  if(gone){burst(from,gone);burst(i,gone)}
+  if(miss)shake(board.children[i]);
+  if(busy)wave();
 }
-$('new').onclick=()=>{if(busy)return;s.tiles=deal(s.level);s.sel=null;s.combo=0;save();draw();$('msg').textContent='Level restarted.'};
+$('new').onclick=()=>{if(busy)return;s.tiles=deal(s.level);s.sel=null;s.combo=0;save();draw();dealIn();$('msg').textContent='Level restarted.'};
 s=load(); layout(); draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+dealIn();
 $('msg').textContent=hint();
 </script>
 </body>
