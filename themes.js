@@ -77,37 +77,6 @@ const SPACE=[
  ]
 ];
 
-const OCEAN=[
- [
-  full('#06283d')+turn(4,line('M2 14q6 -8 12 0t12 0','#1c6e8c',4)),
-  full('#06283d')+turn(4,circ(10,10,6,'none')+ring(10,10,6,'#1c6e8c',3)+ring(25,7,3,'#1c6e8c',2)),
-  full('#063b36')+turn(4,line('M4 4Q18 10 10 18Q4 24 16 30','#14806f',4)),
-  full('#063b36')+turn(4,poly('0,30 12,12 30,0 14,4 4,14','#14806f')),
-  full('#2b2140')+turn(4,line('M4 28A24 24 0 0 1 28 4M4 18A14 14 0 0 1 18 4','#6750a4',3.5)),
-  full('#3d3220')+turn(4,circ(8,8,3,'#a08a58')+circ(20,7,2,'#a08a58')+circ(7,20,2,'#a08a58')+circ(18,18,2.5,'#a08a58'))
- ],
- [6,8,10].flatMap(n=>[
-  turn(n,circ(50,11,n===6?7:n===8?6:5,'#9ee7ff')),
-  turn(n,poly('44,16 50,4 56,16','#ff9e80'))
- ]),
- [
-  star(5,35,13,'#ff7a59'),
-  star(5,35,19,'#ff7a59'),
-  star(6,35,15,'#ff7a59'),
-  turn(6,line('M50 42Q60 32 50 24Q42 20 50 16','#ff66b3',5)),
-  turn(8,line('M50 42Q58 32 50 18','#ff66b3',5)),
-  turn(8,oval(50,29,5,13,'#5ee6c5'))
- ],
- [
-  dot(13,'#fff3d6')+circ(50,50,4,'#d98cae'),
-  dot(13,'#fff3d6')+line('M50 50q5 -1 3 -5t-8 0t0 10t12 -2','#b0713f',2.5),
-  dot(13,'#fff3d6')+line('M50 60V42M50 60L42 44M50 60L58 44','#d9825b',2.5),
-  dot(13,'#3aa0d8')+circ(46,46,3.5,'#fff'),
-  dot(13,'#3aa0d8')+circ(45,47,3,'#fff')+circ(55,47,3,'#fff'),
-  dot(13,'#ffd23f')+poly('42,50 55,43 55,57','#c2410c')
- ]
-];
-
 // six corner patterns in a level's own colors: [base, accent] per tile background
 const corners=cols=>cols.map(([b,c],i)=>full(b)+turn(4,[
   poly('0,0 28,0 0,28',c),
@@ -178,5 +147,36 @@ const NEON=[
  [dot(13,'#ff2bd6')+line('M44 50H56M50 44V56','#000',4),dot(13,'#2bf0ff')+line('M44 50H56','#000',4),dot(13,'#faff2b')+poly('45,42 59,50 45,58','#000'),dot(13,'#39ff6a')+ring(50,50,5,'#000',3),dot(13,'#fff')+rect(43,43,5,14,'#000')+rect(52,43,5,14,'#000'),dot(13,'#ff8a1c')+star(5,9,4,'#000')]
 ];
 
+// constellations: stars joined by lines, drawn around a small center
+const sky=pts=>pts.map(([x,y])=>`${x} ${y}`);
+const constel=(pts,c,closed)=>line('M'+sky(pts).join(' L')+(closed?' Z':''),c,2.5)+pts.map(([x,y],i)=>star(4,i%3?5.5:7,1.8,'#fff',`transform="translate(${x-50} ${y-50})"`)).join('');
+const STARS=[
+ corners([['#060a22','#26346e'],['#160a2b','#4a2a7d'],['#041a24','#0f5266'],['#24091c','#6e2154'],['#0a1f14','#1f5c3c'],['#14141c','#3c3c52']]),
+ [
+  ring(50,50,42,'#8fa8ff',2.5,'stroke-dasharray="1 7" stroke-linecap="round"'),
+  ring(50,50,42,'#8fa8ff',2),
+  turn(12,line('M50 5V12','#8fa8ff',2.5)),
+  turn(4,star(4,9,2.5,'#ffe9a8','transform="translate(0 -40)"')),
+  turn(8,circ(50,8,2.8,'#ffe9a8')),
+  turn(4,line('M32 11Q50 3 68 11','#ffe9a8',3))
+ ],
+ [
+  constel([[16,30],[30,26],[40,34],[52,30],[64,24],[82,34],[74,50]],'#7fd4ff'),
+  constel([[15,36],[32,68],[50,28],[68,68],[85,36]],'#ffb3de'),
+  constel([[28,18],[72,24],[57,46],[76,80],[30,76],[43,52]],'#ffd36b',true),
+  constel([[50,15],[82,72],[18,72]],'#8dffb5',true),
+  constel([[50,13],[50,87]],'#c9a6ff')+constel([[18,36],[82,36]],'#c9a6ff'),
+  constel([[18,62],[24,32],[42,22],[62,22],[78,34],[82,62]],'#ff9a7a')
+ ],
+ [
+  dot(12,'#fff3c4'),
+  dot(12,'#12142a')+circ(46,50,7,'#fff3c4')+circ(50,48,6.5,'#12142a'),
+  dot(12,'#12142a')+`<path d="M50 41A9 9 0 0 0 50 59Z" fill="#fff3c4"/>`,
+  circ(50,50,13,'#000')+star(4,13,4,'#7fd4ff'),
+  circ(50,50,13,'#000')+star(5,12,5,'#ffd36b'),
+  dot(12,'#ff7a59')+oval(50,50,13,3.5,'none','stroke="#fff" stroke-width="2"')
+ ]
+];
+
 // levels cycle through these
-const THEMES=[ART,SPACE,FLOWERS,OCEAN,GEARS,FRUIT,WEATHER,MONSTERS,CRYSTALS,NEON];
+const THEMES=[ART,SPACE,FLOWERS,STARS,GEARS,FRUIT,WEATHER,MONSTERS,CRYSTALS,NEON];
