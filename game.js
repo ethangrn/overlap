@@ -4,7 +4,7 @@ const PARTS=['background','border','pattern','center'];
 const NAMES=[['wine','slate','forest','plum','black','gray'],['star','hexagon','beaded','dashed','clover','zigzag'],['leaf','diamond','pinwheel','arrow','ray','circle'],['dot','diamond','ring','square','triangle','cross']];
 const $=id=>document.getElementById(id);
 const board=$('board');
-let s, busy=false;
+let s, busy=false, set=ART;
 const POP=new Audio('pop.mp3'); POP.preload='auto';
 function popSound(){POP.currentTime=0;const p=POP.play();if(p)p.catch(()=>{})}
 
@@ -42,6 +42,7 @@ const WAYS=[[0,'#101217'],[60,'#17101a'],[130,'#1a1012'],[190,'#181309'],[250,'#
 // size the board and tint the colors for the current level
 function layout(){
   const g=cfg(s.level), css=document.documentElement.style;
+  set=THEMES[(s.level-1)%THEMES.length];
   const [hue,bg]=WAYS[(s.level-1)%WAYS.length];
   css.setProperty('--hue',hue+'deg');
   css.setProperty('--bg',bg);
@@ -60,11 +61,11 @@ const svg=(x,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true">
 function draw(){
   s.tiles.forEach((t,i)=>{
     const b=board.children[i], k=t.join();
-    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(t.map((v,l)=>v<0?'':ART[l][v]).join(''))}
+    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(t.map((v,l)=>v<0?'':set[l][v]).join(''))}
     b.classList.add('tile');
     b.classList.toggle('empty',empty(t));
     b.classList.toggle('sel',s.sel===i);
-    b.setAttribute('aria-label',`Tile ${i+1}: `+(empty(t)?'cleared':t.map((v,l)=>v<0?'':NAMES[l][v]+' '+PARTS[l]).filter(Boolean).join(', ')));
+    b.setAttribute('aria-label',`Tile ${i+1}: `+(empty(t)?'cleared':t.map((v,l)=>v<0?'':(set===ART?NAMES[l][v]:'style '+(v+1))+' '+PARTS[l]).filter(Boolean).join(', ')));
     b.setAttribute('aria-pressed',s.sel===i);
     b.setAttribute('aria-disabled',empty(t));
   });
@@ -91,7 +92,7 @@ function tap(i){
     const a=s.tiles[s.sel], b=s.tiles[i];
     const shared=[0,1,2,3].filter(l=>a[l]>=0&&a[l]===b[l]);
     if(shared.length){
-      gone=shared.map(l=>ART[l][a[l]]).join(''); from=s.sel;
+      gone=shared.map(l=>set[l][a[l]]).join(''); from=s.sel;
       shared.forEach(l=>a[l]=b[l]=-1);
       if(empty(a)||empty(b))popSound();
       s.combo++; s.best=Math.max(s.best,s.combo);
