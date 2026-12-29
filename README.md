@@ -18,6 +18,7 @@ Open the link in Safari, tap Share, then Add to Home Screen.
 - `style.css`: looks
 - `art.js`: classic tile designs
 - `themes.js`: the other nine design sets
+- `map.js`: the level map and its ten worlds
 - `game.js`: rules, levels, animations and saving
 - `sw.js`: offline support
 - `manifest.webmanifest`: app name, colors and icon

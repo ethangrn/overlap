@@ -106,6 +106,7 @@ function tap(i){
     setTimeout(()=>{
       s.level++;s.tiles=deal(s.level);s.sel=null;busy=false;save();layout();draw();dealIn();
       $('msg').textContent=s.level===2?'Level 2: centers join in.':`Level ${s.level}. Go!`;
+      openMap();
     },1200);
   }
   save(); draw();
@@ -136,7 +137,7 @@ function unsure(){clearTimeout(sure);sure=0;drawSkip()}
 addEventListener('pointerdown',()=>{lastTap=Date.now()});
 addEventListener('keydown',()=>{lastTap=Date.now()});
 setInterval(()=>{
-  if(document.hidden||busy||Date.now()-lastTap>IDLE)return;
+  if(document.hidden||busy||!$('map').hidden||Date.now()-lastTap>IDLE)return;
   if(++s.play>=SKIP_EVERY){s.play=0;s.skips++;$('msg').textContent='You earned a skip!'}
   save(); drawSkip();
 },1000);
@@ -145,8 +146,17 @@ $('skip').onclick=()=>{
   if(!s.skips){$('msg').textContent='No skips yet. Keep playing to earn one.';return}
   if(!sure){sure=setTimeout(unsure,2500);drawSkip();return}
   s.skips--;s.level++;s.tiles=deal(s.level);s.sel=null;s.combo=0;
-  disarm();unsure();save();layout();draw();dealIn();$('msg').textContent=`Skipped to level ${s.level}.`;
+  disarm();unsure();save();layout();draw();dealIn();$('msg').textContent=`Skipped to level ${s.level}.`;openMap();
 };
+function openMap(){
+  $('mapscroll').innerHTML=mapSvg(s.level);
+  $('play').textContent=`Play level ${s.level}`;
+  $('map').hidden=false;
+  document.querySelector('#map .now').scrollIntoView({block:'center'});
+}
+$('mapbtn').onclick=()=>{if(!busy)openMap()};
+$('play').onclick=()=>{$('map').hidden=true;dealIn()};
+$('mapscroll').onclick=e=>{if(e.target.closest('.node.now'))$('play').click()};
 s=load(); layout(); draw(); drawSkip();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 dealIn();
