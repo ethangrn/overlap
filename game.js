@@ -5,8 +5,9 @@ const NAMES=[['wine','slate','forest','plum','black','gray'],['star','hexagon','
 const $=id=>document.getElementById(id);
 const board=$('board');
 let s, busy=false, set=ART;
-const POP=new Audio('pop.mp3'); POP.preload='auto';
-function popSound(){POP.currentTime=0;const p=POP.play();if(p)p.catch(()=>{})}
+const POP=new Audio('pop.mp3'), WRONG=new Audio('wrong.mp3');
+POP.preload=WRONG.preload='auto';
+function sound(a){a.currentTime=0;const p=a.play();if(p)p.catch(()=>{})}
 
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 // columns, rows, layers, pictures per layer. The last entry repeats forever.
@@ -94,11 +95,11 @@ function tap(i){
     if(shared.length){
       gone=shared.map(l=>set[l][a[l]]).join(''); from=s.sel;
       shared.forEach(l=>a[l]=b[l]=-1);
-      if(empty(a)||empty(b))popSound();
+      if(empty(a)||empty(b))sound(POP);
       s.combo++; s.best=Math.max(s.best,s.combo);
       s.sel=empty(b)?null:i;
       $('msg').textContent=s.sel===null?'Tile cleared. Pick any tile and keep your combo.':'Match. Keep going from this tile.';
-    }else{miss=true;s.combo=0;s.sel=i;$('msg').textContent='No match, combo reset.'}
+    }else{miss=true;sound(WRONG);s.combo=0;s.sel=i;$('msg').textContent='No match, combo reset.'}
   }
   if(s.tiles.every(empty)){
     busy=true; $('msg').textContent=`Level ${s.level} cleared!`;
