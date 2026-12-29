@@ -1,0 +1,104 @@
+const KEY='overlap-v1';
+const $=id=>document.getElementById(id);
+const board=$('board');
+let s, busy=false;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+// columns, rows, layers, pictures per layer. The last entry repeats forever.
+const LEVELS=[[5,6,3,4],[5,6,4,4],[5,6,4,5],[5,6,4,6],[5,6,4,6],[6,6,4,6],[6,6,4,6],[6,6,4,6],[6,6,4,6],[6,7,4,6]];
+const cfg=n=>{const [c,r,layers,pics]=LEVELS[Math.min(n,LEVELS.length)-1];return {c,r,layers,pics,n:c*r}};
+// every picture is dealt an even number of times, so a board can always be cleared
+function deal(level){
+  const g=cfg(level);
+  const layers=ART.map((v,l)=>{
+    if(l>=g.layers)return Array(g.n).fill(-1);
+    const use=shuffle(range(v.length)).slice(0,g.pics);
+    return shuffle(range(g.n/2).flatMap(i=>[use[i%use.length],use[i%use.length]]));
+  });
+  return range(g.n).map(i=>layers.map(l=>l[i]));
+}
+const empty=t=>t.every(v=>v<0);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+function load(){
+  const out={level:1,combo:0,best:0,sel:null};
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY))||{};
+    for(const k of ['level','combo','best'])if(Number.isInteger(d[k])&&d[k]>0)out[k]=d[k];
+    const ok=d.level>0&&Array.isArray(d.tiles)&&d.tiles.length===cfg(out.level).n&&d.tiles.every(t=>Array.isArray(t)&&t.length===4&&t.every((v,l)=>Number.isInteger(v)&&v>=-1&&v<ART[l].length));
+    if(ok){
+      if(!d.tiles.every(empty))return {...out,tiles:d.tiles,sel:Number.isInteger(d.sel)&&d.tiles[d.sel]?d.sel:null};
+      out.level++;
+    }
+  }catch(e){}
+  return {...out,tiles:deal(out.level)};
+}
+// size the board and tint the colors for the current level
+function layout(){
+  const g=cfg(s.level), css=document.documentElement.style;
+  css.setProperty('--c',g.c);
+  css.setProperty('--r',g.c/g.r);
+  board.replaceChildren(...range(g.n).map(i=>{
+    const b=document.createElement('button');
+    b.setAttribute('aria-label','Tile '+(i+1));
+    b.onclick=()=>tap(i);
+    return b;
+  }));
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const anim=(el,frames,opt)=>still?null:el.animate(frames,opt);
+const svg=(x,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
+function draw(){
+  s.tiles.forEach((t,i)=>{
+    const b=board.children[i], k=t.join();
+    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(t.map((v,l)=>v<0?'':ART[l][v]).join(''))}
+    b.classList.add('tile');
+    b.classList.toggle('empty',empty(t));
+    b.classList.toggle('sel',s.sel===i);
+  });
+  for(const k of ['level','combo','best'])$(k).textContent=s[k];
+}
+// matched pieces pop, then spin and shrink away
+function burst(i,pieces){
+  const b=board.children[i];
+  b.insertAdjacentHTML('beforeend',svg(pieces,'ghost'));
+  const g=b.lastElementChild;
+  const a=anim(g,[{transform:'none',opacity:1},{transform:'scale(1.15)',opacity:1,offset:.25},{transform:'scale(.1) rotate(120deg)',opacity:0}],{duration:450,easing:'ease-in',fill:'forwards'});
+  if(a)a.onfinish=()=>g.remove();else g.remove();
+}
+const wait=i=>{const c=cfg(s.level).c;return (i%c+(i/c|0))*35};
+function dealIn(){[...board.children].forEach((b,i)=>anim(b,[{transform:'scale(.4) rotate(-20deg)',opacity:0},{transform:'none',opacity:1}],{duration:320,delay:wait(i),easing:'cubic-bezier(.2,1.5,.4,1)',fill:'backwards'}))}
+function wave(){[...board.children].forEach((b,i)=>anim(b,[{backgroundColor:'transparent'},{backgroundColor:'#00d684',transform:'scale(1.1)'},{backgroundColor:'transparent'}],{duration:420,delay:300+wait(i)}))}
+function shake(b){anim(b,[0,-6,6,-4,4,0].map(x=>({transform:`translateX(${x}px) scale(1.08)`})),{duration:320})}
+const hint=()=>'Tap a tile, then one that shares any part of its design.';
+function tap(i){
+  if(busy||empty(s.tiles[i])||s.sel===i)return;
+  let miss=false, gone='', from=null;
+  if(s.sel===null){s.sel=i;$('msg').textContent='Now tap a tile that shares a picture with it.'}
+  else{
+    const a=s.tiles[s.sel], b=s.tiles[i];
+    const shared=[0,1,2,3].filter(l=>a[l]>=0&&a[l]===b[l]);
+    if(shared.length){
+      gone=shared.map(l=>ART[l][a[l]]).join(''); from=s.sel;
+      shared.forEach(l=>a[l]=b[l]=-1);
+      s.combo++; s.best=Math.max(s.best,s.combo);
+      s.sel=empty(b)?null:i;
+      $('msg').textContent=s.sel===null?'Tile cleared. Pick any tile and keep your combo.':'Match. Keep going from this tile.';
+    }else{miss=true;s.combo=0;s.sel=i;$('msg').textContent='No match, combo reset.'}
+  }
+  if(s.tiles.every(empty)){
+    busy=true; $('msg').textContent=`Level ${s.level} cleared!`;
+    setTimeout(()=>{
+      s.level++;s.tiles=deal(s.level);s.sel=null;busy=false;save();layout();draw();dealIn();
+      $('msg').textContent=s.level===2?'Level 2: centers join in.':`Level ${s.level}. Go!`;
+    },1200);
+  }
+  save(); draw();
+  if(gone){burst(from,gone);burst(i,gone)}
+  if(miss)shake(board.children[i]);
+  if(busy)wave();
+}
+$('new').onclick=()=>{if(busy)return;s.tiles=deal(s.level);s.sel=null;s.combo=0;save();draw();dealIn();$('msg').textContent='Level restarted.'};
+s=load(); layout(); draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+dealIn();
+$('msg').textContent=hint();
