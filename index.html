@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Overlap</title>
+<meta name="apple-mobile-web-app-title" content="Overlap">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{--bg:#f4f1ea;--fg:#1d2129;--mut:#6b6f79;--btn:#fff;--line:#d9d4c8}
+@media(prefers-color-scheme:dark){:root{--bg:#15171c;--fg:#eef0f4;--mut:#9ca2ae;--btn:#23262e;--line:#343843}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--fg);font:15px/1.4 -apple-system,system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:12px;user-select:none;-webkit-user-select:none;padding-top:calc(12px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+main{width:min(100%,460px,calc((100vh - 190px)*.83));min-width:260px}
+@supports(height:100dvh){main{width:min(100%,460px,calc((100dvh - 190px)*.83))}}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+h1{font-size:22px}
+button{font:inherit;color:var(--fg);cursor:pointer}
+#new{background:var(--btn);border:1px solid var(--line);border-radius:99px;padding:6px 14px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;margin-bottom:10px}
+.stats b{display:block;font-size:24px}.stats span{color:var(--mut);font-size:12px}
+#board{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.tile{aspect-ratio:1;background:#fff;border:0;border-radius:10px;overflow:hidden;position:relative;touch-action:manipulation}
+.tile svg{display:block;width:100%;height:100%}
+.tile.sel::after{content:"";position:absolute;inset:0;border:4px solid #111;border-radius:10px;box-shadow:inset 0 0 0 2px #fff}
+.tile.empty{background:transparent;border:1px dashed var(--line);cursor:default}
+.tile.miss{animation:miss .3s}
+@keyframes miss{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#msg{text-align:center;color:var(--mut);margin-top:10px;min-height:42px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Overlap</h1><button id="new">New board</button></header>
+<div class="stats">
+<div><b id="combo">0</b><span>Combo</span></div>
+<div><b id="best">0</b><span>Best</span></div>
+<div><b id="cleared">0</b><span>Boards cleared</span></div>
+</div>
+<div id="board"></div>
+<p id="msg" aria-live="polite"></p>
+</main>
+<script>
+const N=30, KEY='overlap-v1';
+const range=n=>[...Array(n).keys()];
+const rect=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const circ=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const poly=(p,f,extra='')=>`<polygon points="${p}" fill="${f}" ${extra}/>`;
+const line=(d,c,w)=>`<path d="${d}" stroke="${c}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+const halo='stroke="#fff" stroke-width="4" stroke-linejoin="round"';
+
+const ART=[
+ // backgrounds
+ [
+  rect(0,0,100,100,'#dbeafe')+range(7).map(i=>line(`M${i*34-100} 100 l100 -100`,'#60a5fa',9)).join(''),
+  rect(0,0,100,100,'#ffedd5')+range(25).map(i=>circ(10+(i%5)*20,10+(i/5|0)*20,5,'#fb923c')).join(''),
+  rect(0,0,100,100,'#dcfce7')+range(25).filter(i=>i%2==0).map(i=>rect((i%5)*20,(i/5|0)*20,20,20,'#4ade80')).join(''),
+  rect(0,0,100,100,'#f3e8ff')+range(5).map(i=>line(`M-5 ${10+i*20} q14 -12 27 0 t27 0 t27 0 t27 0`,'#a855f7',7)).join(''),
+  rect(0,0,100,100,'#ffe4e6')+['0,0 40,0 0,40','100,0 60,0 100,40','0,100 40,100 0,60','100,100 60,100 100,60'].map(p=>poly(p,'#f43f5e')).join(''),
+  rect(0,0,100,100,'#eab308')+rect(12,12,76,76,'#fef9c3',8)
+ ],
+ // big shapes
+ [
+  circ(50,50,34,'#1e3a8a'),
+  rect(19,19,62,62,'#b91c1c',8),
+  poly('50,9 91,50 50,91 9,50','#047857'),
+  poly('31,17 69,17 89,50 69,83 31,83 11,50','#7e22ce'),
+  poly('50,11 91,82 9,82','#c2410c'),
+  [[50,29],[71,50],[50,71],[29,50]].map(c=>circ(c[0],c[1],21,'#0f766e')).join('')+rect(33,33,34,34,'#0f766e')
+ ],
+ // center marks
+ [
+  poly('44,34 56,34 56,44 66,44 66,56 56,56 56,66 44,66 44,56 34,56 34,44 44,44','#facc15',halo),
+  poly('50,31 55,43 69,44 58,53 62,67 50,59 38,67 42,53 31,44 45,43','#f472b6',halo),
+  `<circle cx="50" cy="50" r="13" fill="none" stroke="#fff" stroke-width="13"/><circle cx="50" cy="50" r="13" fill="none" stroke="#22d3ee" stroke-width="7"/>`,
+  [[41,41],[59,41],[41,59],[59,59]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="7" fill="#111827" ${halo}/>`).join(''),
+  [36,46,56].map(y=>`<rect x="33" y="${y}" width="34" height="8" rx="3" fill="#a3e635" stroke="#fff" stroke-width="2"/>`).join(''),
+  line('M38 38 L62 62 M62 38 L38 62','#111827',17)+line('M38 38 L62 62 M62 38 L38 62','#fff',9)
+ ]
+];
+
+const $=id=>document.getElementById(id);
+const board=$('board');
+let s, busy=false;
+
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+// every picture is dealt an even number of times, so a board can always be cleared
+function deal(){
+  const layers=ART.map(v=>shuffle(range(N/2).flatMap(i=>{const k=i%v.length;return [k,k]})));
+  return range(N).map(i=>layers.map(l=>l[i]));
+}
+const empty=t=>t.every(v=>v<0);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+function load(){
+  try{
+    const d=JSON.parse(localStorage.getItem(KEY));
+    const ok=d&&Array.isArray(d.tiles)&&d.tiles.length===N&&d.tiles.every(t=>Array.isArray(t)&&t.length===3&&t.every((v,l)=>Number.isInteger(v)&&v>=-1&&v<ART[l].length))&&[d.combo,d.best,d.cleared].every(Number.isInteger);
+    if(ok){if(d.tiles.every(empty)){d.tiles=deal();d.sel=null}return d}
+  }catch(e){}
+  return {tiles:deal(),sel:null,combo:0,best:0,cleared:0};
+}
+function draw(){
+  s.tiles.forEach((t,i)=>{
+    const b=board.children[i];
+    b.innerHTML=`<svg viewBox="0 0 100 100" aria-hidden="true">${t.map((v,l)=>v<0?'':ART[l][v]).join('')}</svg>`;
+    b.className='tile'+(empty(t)?' empty':'')+(s.sel===i?' sel':'');
+  });
+  for(const k of ['combo','best','cleared'])$(k).textContent=s[k];
+}
+function tap(i){
+  if(busy||empty(s.tiles[i])||s.sel===i)return;
+  let miss=false;
+  if(s.sel===null){s.sel=i;$('msg').textContent='Now tap a tile that shares a picture with it.'}
+  else{
+    const a=s.tiles[s.sel], b=s.tiles[i];
+    const shared=[0,1,2].filter(l=>a[l]>=0&&a[l]===b[l]);
+    if(shared.length){
+      shared.forEach(l=>a[l]=b[l]=-1);
+      s.combo++; s.best=Math.max(s.best,s.combo);
+      s.sel=empty(b)?null:i;
+      $('msg').textContent=s.sel===null?'Tile cleared. Pick any tile and keep your combo.':'Match. Keep going from this tile.';
+    }else{miss=true;s.combo=0;s.sel=i;$('msg').textContent='No match, combo reset.'}
+  }
+  if(s.tiles.every(empty)){
+    s.cleared++; busy=true; $('msg').textContent='Board cleared! Dealing another…';
+    setTimeout(()=>{s.tiles=deal();s.sel=null;busy=false;save();draw()},900);
+  }
+  save(); draw();
+  if(miss)board.children[i].classList.add('miss');
+}
+range(N).forEach(i=>{
+  const b=document.createElement('button');
+  b.setAttribute('aria-label','Tile '+(i+1));
+  b.onclick=()=>tap(i);
+  board.appendChild(b);
+});
+$('new').onclick=()=>{if(busy)return;s.tiles=deal();s.sel=null;s.combo=0;save();draw();$('msg').textContent='New board.'};
+s=load(); draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+$('msg').textContent='Tap a tile, then one that shares a background, shape or center.';
+</script>
+</body>
+</html>
