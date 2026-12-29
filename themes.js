@@ -34,38 +34,46 @@ const FLOWERS=[
  ]
 ];
 
-const SPACE=[
- [
+const SPACE_SKIES=[
   full('#070b24')+turn(4,circ(10,10,3,'#fff')+circ(24,7,1.8,'#fff')+circ(8,27,1.8,'#fff')),
   full('#070b24')+turn(4,star(4,7,2,'#fff','transform="translate(-37 -37)"')),
   full('#1c0a2e')+turn(4,circ(0,0,24,'#4b2178')+circ(0,0,13,'#6d35a8')),
   full('#2a0d12')+turn(4,line('M3 30L30 3','#8d2f3c',4)+circ(10,10,4,'#8d2f3c')),
   full('#04201f')+turn(4,ring(0,0,18,'#127a72',4)+ring(0,0,29,'#127a72',2)),
   full('#15151c')+turn(4,circ(12,12,8,'#44444f')+circ(9,10,2.5,'#23232b')+circ(15,15,2,'#23232b'))
+ ];
+// anything wrapped in orbit() circles the planet
+const orbit=(sec,v)=>`<g>${v}<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="${sec}s" repeatCount="indefinite"/></g>`;
+const moon=(a,r,f)=>`<g transform="rotate(${a} 50 50)">${circ(50,10,r,f)}</g>`;
+const path=ring(50,50,40,'#ffffff55',1.5);
+const hoop=(c,tilt,more='')=>oval(50,50,30,9,'none',`stroke="${c}" stroke-width="4" transform="rotate(${tilt} 50 50)" ${more}`);
+const globe=(c,v)=>circ(50,50,17,'#000')+circ(50,50,15,c)+v;
+
+const SPACE=[
+ SPACE_SKIES,
+ [
+  path+orbit(7,moon(0,8,'#e6e8f0')),
+  path+orbit(7,moon(0,6.5,'#e6e8f0')+moon(180,6.5,'#e6e8f0')),
+  path+orbit(7,moon(0,5.5,'#e6e8f0')+moon(120,5.5,'#e6e8f0')+moon(240,5.5,'#e6e8f0')),
+  path+orbit(4,line('M22 22A40 40 0 0 1 50 10','#ffb648',5)+circ(50,10,6,'#ffe066')),
+  path+orbit(9,[0,180].map(a=>`<g transform="rotate(${a} 50 50)">${rect(39,7,7,7,'#7ad7ff')+rect(47,8,6,5,'#fff')+rect(54,7,7,7,'#7ad7ff')}</g>`).join('')),
+  orbit(14,turn(14,circ(50,10,3.2,'#c9a27a')))
  ],
  [
-  ring(50,50,39,'#7ad7ff',4),
-  ring(50,50,39,'#7ad7ff',4,'stroke-dasharray="20 10.6"'),
-  ring(50,50,39,'#7ad7ff',4)+turn(4,circ(50,11,6,'#fff')),
-  ring(50,50,39,'#7ad7ff',4)+turn(3,circ(50,11,6,'#fff')),
-  oval(50,50,44,20,'none','stroke="#ffb648" stroke-width="4" transform="rotate(-30 50 50)"'),
-  oval(50,50,44,20,'none','stroke="#ffb648" stroke-width="4" transform="rotate(30 50 50)"')
+  hoop('#ffd166',-25),
+  hoop('#ffd166',25),
+  hoop('#ffd166',-25)+hoop('#ffd166',25),
+  hoop('#5ee6c5',90),
+  hoop('#5ee6c5',0,'stroke-dasharray="9 5"'),
+  ring(50,50,23,'#ff7ab6',4,'stroke-dasharray="4 6"')
  ],
  [
-  star(4,35,11,'#ffe066'),
-  star(5,33,14,'#ffe066'),
-  star(6,33,17,'#ffe066'),
-  star(8,33,21,'#ff8a5c'),
-  star(12,33,24,'#ff8a5c'),
-  turn(3,`<path d="M50 50Q62 24 46 17Q52 32 40 42Z" fill="#c59bff"/>`)
- ],
- [
-  dot(13,'#d9dbe4')+circ(46,47,2.5,'#8b8e9c')+circ(55,54,2,'#8b8e9c'),
-  dot(13,'#e8663d')+line('M41 47Q50 52 59 46','#8c2f16',3),
-  dot(13,'#4aa3ff')+circ(47,47,4,'#3fce7a')+circ(55,54,3,'#3fce7a'),
-  dot(13,'#d9a566')+line('M39 47H61M40 54H60','#8a5a22',2.5),
-  dot(14,'#000')+ring(50,50,9,'#c59bff',2.5),
-  dot(13,'#ffd23f')
+  globe('#d9dbe4',circ(45,45,4,'#8b8e9c')+circ(56,55,3,'#8b8e9c')+circ(55,43,2,'#8b8e9c')),
+  globe('#e8663d',line('M39 46Q50 52 61 44M42 58Q51 61 58 57','#8c2f16',3)),
+  globe('#4aa3ff',circ(45,45,6,'#3fce7a')+circ(56,56,4.5,'#3fce7a')),
+  globe('#d9a566',line('M37 45H63M36 53H64','#8a5a22',3.5)),
+  globe('#9b6bff',circ(56,45,4.5,'#4b2178')),
+  globe('#ffd23f',star(8,12,7,'#ff8a1c'))
  ]
 ];
 
@@ -101,4 +109,4 @@ const OCEAN=[
 ];
 
 // levels cycle through these
-const THEMES=[ART,FLOWERS,SPACE,OCEAN];
+const THEMES=[ART,SPACE,FLOWERS,OCEAN];

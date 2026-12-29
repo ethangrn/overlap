@@ -61,7 +61,7 @@ const svg=(x,c='')=>`<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true">
 function draw(){
   s.tiles.forEach((t,i)=>{
     const b=board.children[i], k=t.join();
-    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(t.map((v,l)=>v<0?'':set[l][v]).join(''))}
+    if(b.dataset.k!==k){b.dataset.k=k;b.innerHTML=svg(t.map((v,l)=>v<0?'':set[l][v]).join(''));if(still)b.firstChild.pauseAnimations()}
     b.classList.add('tile');
     b.classList.toggle('empty',empty(t));
     b.classList.toggle('sel',s.sel===i);
