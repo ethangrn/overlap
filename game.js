@@ -25,10 +25,10 @@ function deal(level){
 const empty=t=>t.every(v=>v<0);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
 function load(){
-  const out={level:1,combo:0,best:0,sel:null};
+  const out={level:1,combo:0,best:0,sel:null,skips:0,play:0};
   try{
     const d=JSON.parse(localStorage.getItem(KEY))||{};
-    for(const k of ['level','combo','best'])if(Number.isInteger(d[k])&&d[k]>0)out[k]=d[k];
+    for(const k of ['level','combo','best','skips','play'])if(Number.isInteger(d[k])&&d[k]>0)out[k]=d[k];
     const ok=d.level>0&&Array.isArray(d.tiles)&&d.tiles.length===cfg(out.level).n&&d.tiles.every(t=>Array.isArray(t)&&t.length===4&&t.every((v,l)=>Number.isInteger(v)&&v>=-1&&v<ART[l].length));
     if(ok){
       if(!d.tiles.every(empty))return {...out,tiles:d.tiles,sel:Number.isInteger(d.sel)&&d.tiles[d.sel]?d.sel:null};
@@ -114,14 +114,39 @@ function tap(i){
 }
 // restart takes two taps so a stray one doesn't wipe the board
 let armed=0;
-function disarm(){clearTimeout(armed);armed=0;$('new').textContent='Restart level';$('new').classList.remove('confirm')}
+function disarm(){clearTimeout(armed);armed=0;$('new').textContent='Restart';$('new').classList.remove('confirm')}
 $('new').onclick=()=>{
   if(busy)return;
   if(!armed){$('new').textContent='Tap again';$('new').classList.add('confirm');armed=setTimeout(disarm,2500);return}
   disarm();
   s.tiles=deal(s.level);s.sel=null;s.combo=0;save();draw();dealIn();$('msg').textContent='Level restarted.';
 };
-s=load(); layout(); draw();
+// one skip for every 5:30 of play; they stack up and are saved. Time only counts while
+// the game is on screen and you've tapped in the last 2 minutes, so it can't be left running.
+const SKIP_EVERY=330, IDLE=120000;
+let lastTap=0, sure=0;
+function drawSkip(){
+  const left=SKIP_EVERY-s.play, b=$('skip');
+  b.textContent=sure?'Tap to skip':`Skip ×${s.skips} · ${left/60|0}:${String(left%60).padStart(2,'0')}`;
+  b.classList.toggle('confirm',!!sure);
+  b.setAttribute('aria-disabled',!s.skips);
+}
+function unsure(){clearTimeout(sure);sure=0;drawSkip()}
+addEventListener('pointerdown',()=>{lastTap=Date.now()});
+addEventListener('keydown',()=>{lastTap=Date.now()});
+setInterval(()=>{
+  if(document.hidden||busy||Date.now()-lastTap>IDLE)return;
+  if(++s.play>=SKIP_EVERY){s.play=0;s.skips++;$('msg').textContent='You earned a skip!'}
+  save(); drawSkip();
+},1000);
+$('skip').onclick=()=>{
+  if(busy)return;
+  if(!s.skips){$('msg').textContent='No skips yet. Keep playing to earn one.';return}
+  if(!sure){sure=setTimeout(unsure,2500);drawSkip();return}
+  s.skips--;s.level++;s.tiles=deal(s.level);s.sel=null;s.combo=0;
+  disarm();unsure();save();layout();draw();dealIn();$('msg').textContent=`Skipped to level ${s.level}.`;
+};
+s=load(); layout(); draw(); drawSkip();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 dealIn();
 $('msg').textContent=hint();
