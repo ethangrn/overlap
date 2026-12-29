@@ -11,7 +11,7 @@ button{font:inherit;color:var(--fg);cursor:pointer}
 .stats b{display:block;font-size:24px}.stats span{color:var(--mut);font-size:12px}
 #board{display:grid;grid-template-columns:repeat(var(--c,5),1fr);gap:6px}
 .tile{aspect-ratio:1;background:#000;border:0;border-radius:10px;box-shadow:0 0 0 1px #374557;overflow:hidden;position:relative;touch-action:manipulation}
-.tile svg{display:block;width:100%;height:100%}
+.tile svg{display:block;width:100%;height:100%;filter:hue-rotate(var(--hue,0deg))}
 .tile{transition:transform .12s}
 .tile.sel{transform:scale(1.08);z-index:1}
 .tile .ghost{position:absolute;inset:0;pointer-events:none}

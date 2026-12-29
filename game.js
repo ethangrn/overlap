@@ -37,9 +37,14 @@ function load(){
   }catch(e){}
   return {...out,tiles:deal(out.level)};
 }
+// one colorway per level: [hue shift for the tiles, page color]. Repeats after the last one.
+const WAYS=[[0,'#101217'],[60,'#17101a'],[130,'#1a1012'],[190,'#181309'],[250,'#0d160f'],[310,'#0b1519']];
 // size the board and tint the colors for the current level
 function layout(){
   const g=cfg(s.level), css=document.documentElement.style;
+  const [hue,bg]=WAYS[(s.level-1)%WAYS.length];
+  css.setProperty('--hue',hue+'deg');
+  css.setProperty('--bg',bg);
   css.setProperty('--c',g.c);
   css.setProperty('--r',g.c/g.r);
   board.replaceChildren(...range(g.n).map(i=>{
