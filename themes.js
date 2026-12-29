@@ -72,8 +72,8 @@ const SPACE_SKIES = [
     turn(4, circ(12, 12, 8, '#44444f') + circ(9, 10, 2.5, '#23232b') + circ(15, 15, 2, '#23232b')),
 ];
 // anything wrapped in orbit() circles the planet
-const orbit = (sec, v) =>
-  `<g>${v}<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="360 50 50" dur="${sec}s" repeatCount="indefinite"/></g>`;
+const orbit = (sec, v, dir = 1) =>
+  `<g>${v}<animateTransform attributeName="transform" type="rotate" from="0 50 50" to="${dir * 360} 50 50" dur="${sec}s" repeatCount="indefinite"/></g>`;
 const moon = (a, r, f) => `<g transform="rotate(${a} 50 50)">${circ(50, 10, r, f)}</g>`;
 const path = ring(50, 50, 40, '#ffffff55', 1.5);
 const hoop = (c, tilt, more = '') =>

@@ -294,8 +294,101 @@ const HANDMADE = {
 const made = {};
 function levelSet(level) {
   const n = ((level - 1) % 100) + 1;
-  if (HANDMADE[n]) return HANDMADE[n];
-  if (made[n]) return made[n];
+  if (!made[n]) {
+    const set = HANDMADE[n] || design(n);
+    // every other level moves (level 2 already has its own orbits)
+    made[n] = n % 2 === 0 && n !== 2 ? moving(set, n) : set;
+  }
+  return made[n];
+}
+// ---------- motion: each world moves its middle pictures in its own way ----------
+const loop = (type, values, sec, more = '') =>
+  `<animateTransform attributeName="transform" type="${type}" values="${values}" dur="${sec}s" repeatCount="indefinite" ${more}/>`;
+const group = (v, motion) => `<g>${v}${motion}</g>`;
+const fade = (values, sec) =>
+  `<animate attributeName="opacity" values="${values}" dur="${sec}s" repeatCount="indefinite"/>`;
+// grows and shrinks around the middle of the tile
+const zoom = (v, values, sec, more) =>
+  move(
+    50,
+    50,
+    group(`<g transform="translate(-50 -50)">${v}</g>`, loop('scale', values, sec, more)),
+  );
+// slides a tile-sized pattern across forever; the second copy hides the seam
+const stream = (v, x, y, sec) =>
+  group(
+    v + `<g transform="translate(${x} ${y})">${v}</g>`,
+    loop('translate', `${-x} ${-y};0 0`, sec),
+  );
+const FLAKES = [
+  [12, 8],
+  [38, 46],
+  [66, 18],
+  [88, 62],
+  [24, 78],
+  [74, 90],
+]
+  .map(([x, y]) => O(x, y, 2.2, '#ffffffd0'))
+  .join('');
+const DUST = [
+  [6, 14],
+  [52, 30],
+  [20, 52],
+  [70, 64],
+  [34, 82],
+  [80, 94],
+]
+  .map(([x, y]) => S(`M${x} ${y}h13`, '#ffd0a890', 2.4))
+  .join('');
+const STEPS = range(12)
+  .map((i) => `${i * 30} 50 50`)
+  .join(';');
+// one per world. `turn` is 1 or -1 and flips on every second moving level.
+const MOTIONS = [
+  // space: orbit
+  (v, turn) => orbit(14, v, turn),
+  // monsters: jiggle and blink
+  (v) =>
+    zoom(
+      group(v, loop('rotate', '0 50 50;-12 50 50;12 50 50;-7 50 50;0 50 50;0 50 50;0 50 50', 2)),
+      '1 1;1 1;1 .2;1 1;1 1',
+      3.5,
+      'keyTimes="0;0.46;0.5;0.54;1"',
+    ),
+  // ice: snow drifting down
+  (v) => group(v, loop('translate', '-2 0;2 0;-2 0', 4)) + stream(FLAKES, 0, 100, 6),
+  // night city: neon flicker
+  (v) => group(v, fade('1;1;.3;1;.55;1;1;1;.4;1;1', 2.6)),
+  // mars: dust blowing across
+  (v, turn) =>
+    group(v, loop('translate', '0 0;1.5 -1;0 0;-1.5 1;0 0', 1.2)) +
+    stream(DUST, 100 * turn, 0, 3.5),
+  // fiery hell: pulsing like a flame
+  (v) => zoom(v, '1;1.14;.96;1.1;1', 1.4),
+  // alien jungle: swaying
+  (v) => group(v, loop('rotate', '-18 50 50;18 50 50;-18 50 50', 4.5)),
+  // robot factory: ticking round like a gear
+  (v, turn) =>
+    group(
+      v,
+      loop(
+        'rotate',
+        turn > 0 ? STEPS : STEPS.split(';').reverse().join(';'),
+        9,
+        'calcMode="discrete"',
+      ),
+    ),
+  // sky kingdom: floating up and down
+  (v) => group(v, loop('translate', '0 0;0 -6;0 0;0 6;0 0', 4)),
+  // black hole: swirling inward
+  (v, turn) => orbit(7, zoom(v, '1;.82;1', 3.5), turn),
+];
+const moving = (set, n) => {
+  const motion = MOTIONS[((n - 1) / 10) | 0],
+    turn = n % 4 ? -1 : 1;
+  return set.map((layer, l) => (l === 2 ? layer.map((v) => motion(v, turn)) : layer));
+};
+function design(n) {
   const w = ((n - 1) / 10) | 0,
     l = (n - 1) % 10,
     pics = PICS[w],
@@ -304,7 +397,7 @@ function levelSet(level) {
     bg = hues(b),
     bit = BITS[(l + w) % 10],
     edge2 = col[(l + 1) % 3];
-  return (made[n] = [
+  return [
     range(6).map((i) => {
       const k = (i + l) % 6,
         base = bg[k * 2],
@@ -336,5 +429,5 @@ function levelSet(level) {
         move(50, 50, pics[p](light ? '#14141c' : col[i % 3]), 0.82)
       );
     }),
-  ]);
+  ];
 }

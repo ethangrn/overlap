@@ -81,6 +81,12 @@ function layout() {
   );
 }
 
+// start every picture on the same clock, so matching tiles move together
+function sync(el) {
+  if (still) el.pauseAnimations();
+  else el.setCurrentTime(performance.now() / 1000);
+}
+
 const svg = (x, c = '') => `<svg class="${c}" viewBox="0 0 100 100" aria-hidden="true">${x}</svg>`;
 
 function describe(tile) {
@@ -98,7 +104,7 @@ function draw() {
     if (b.dataset.k !== k) {
       b.dataset.k = k;
       b.innerHTML = svg(t.map((v, l) => (v < 0 ? '' : set[l][v])).join(''));
-      if (still) b.firstChild.pauseAnimations();
+      sync(b.firstChild);
     }
     b.classList.add('tile');
     b.classList.toggle('empty', empty(t));
@@ -124,6 +130,7 @@ function burst(i, pieces) {
   const b = board.children[i];
   b.insertAdjacentHTML('beforeend', svg(pieces, 'ghost'));
   const ghost = b.lastElementChild;
+  sync(ghost);
   const a = anim(
     ghost,
     [
@@ -323,6 +330,7 @@ function tick() {
 
 function openMap() {
   $('mapscroll').innerHTML = mapSvg(s.level);
+  if (still) $('mapscroll').firstChild.pauseAnimations();
   $('play').textContent = `Play level ${s.level}`;
   $('map').hidden = false;
   main.inert = true; // keyboard and screen readers stay on the map
@@ -332,6 +340,7 @@ function openMap() {
 
 function closeMap() {
   $('map').hidden = true;
+  $('mapscroll').textContent = ''; // no animating while it's out of sight
   main.inert = false;
   dealIn();
 }
