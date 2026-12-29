@@ -1,4 +1,7 @@
 const KEY='overlap-v1';
+// spoken names for screen readers, in the same order as ART
+const PARTS=['background','border','pattern','center'];
+const NAMES=[['wine','slate','forest','plum','black','gray'],['star','hexagon','beaded','dashed','clover','zigzag'],['leaf','diamond','pinwheel','arrow','ray','circle'],['dot','diamond','ring','square','triangle','cross']];
 const $=id=>document.getElementById(id);
 const board=$('board');
 let s, busy=false;
@@ -54,6 +57,9 @@ function draw(){
     b.classList.add('tile');
     b.classList.toggle('empty',empty(t));
     b.classList.toggle('sel',s.sel===i);
+    b.setAttribute('aria-label',`Tile ${i+1}: `+(empty(t)?'cleared':t.map((v,l)=>v<0?'':NAMES[l][v]+' '+PARTS[l]).filter(Boolean).join(', ')));
+    b.setAttribute('aria-pressed',s.sel===i);
+    b.setAttribute('aria-disabled',empty(t));
   });
   for(const k of ['level','combo','best'])$(k).textContent=s[k];
 }
@@ -97,7 +103,15 @@ function tap(i){
   if(miss)shake(board.children[i]);
   if(busy)wave();
 }
-$('new').onclick=()=>{if(busy)return;s.tiles=deal(s.level);s.sel=null;s.combo=0;save();draw();dealIn();$('msg').textContent='Level restarted.'};
+// restart takes two taps so a stray one doesn't wipe the board
+let armed=0;
+function disarm(){clearTimeout(armed);armed=0;$('new').textContent='Restart level';$('new').classList.remove('confirm')}
+$('new').onclick=()=>{
+  if(busy)return;
+  if(!armed){$('new').textContent='Tap again';$('new').classList.add('confirm');armed=setTimeout(disarm,2500);return}
+  disarm();
+  s.tiles=deal(s.level);s.sel=null;s.combo=0;save();draw();dealIn();$('msg').textContent='Level restarted.';
+};
 s=load(); layout(); draw();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 dealIn();
