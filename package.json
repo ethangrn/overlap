@@ -1,0 +1,10 @@
+{
+  "name": "overlap",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Endless tile matching game",
+  "scripts": {
+    "test": "node --test",
+    "format": "npx prettier@3 --write ."
+  }
+}

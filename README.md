@@ -14,14 +14,24 @@ Open the link in Safari, tap Share, then Add to Home Screen.
 
 ## Files
 
-- `index.html`: page layout
-- `style.css`: looks
-- `art.js`: classic tile designs
-- `themes.js`: the other nine design sets
+- `index.html`, `style.css`: page layout and looks
+- `engine.js`: game rules (dealing, matching, restoring a save), no page access
+- `game.js`: drawing, taps, sounds, skips, the map screen and saving
+- `art.js`: small SVG drawing helpers
+- `themes.js`: hand-made design sets
 - `levels.js`: the design for each of the 100 levels
 - `map.js`: the level map and its ten worlds
-- `game.js`: rules, levels, animations and saving
 - `sw.js`: offline support
 - `manifest.webmanifest`: app name, colors and icon
+- `test/`: automated tests
+
+## Develop
+
+There is nothing to build. Serve the folder (`python3 -m http.server`) and open it.
+
+- `npm test`: run the tests (needs Node 18 or newer)
+- `npm run format`: tidy the code
+
+When you change any file the page loads, bump the cache name in `sw.js`.
 
 Updates show up the next time the app is opened online.
