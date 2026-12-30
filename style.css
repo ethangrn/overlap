@@ -92,15 +92,243 @@ button {
   touch-action: manipulation;
   transition: transform 0.12s;
 }
+/* one tile shape per level; square is the default */
+[data-shape='1'] .tile {
+  border-radius: 50%;
+}
+[data-shape='2'] .tile {
+  border-radius: 48% 8px;
+}
+[data-shape='3'] .tile {
+  border-radius: 50% 50% 8px 8px;
+}
+[data-shape='4'] .tile {
+  border-radius: 30%;
+}
+[data-shape='5'] .tile {
+  border-radius: 8px 48%;
+}
+[data-shape='6'] .tile {
+  border-radius: 8px 8px 50% 50%;
+}
+[data-shape='7'] .tile {
+  border-radius: 50% 50% 50% 4px;
+}
+[data-shape='8'] .tile {
+  border-radius: 2px;
+}
+[data-shape='9'] .tile {
+  border-radius: 50% / 22%;
+}
+/* how the tiles sit: uses rotate, translate and scale so taps and animations still work */
+[data-form='1'] .tile:nth-child(odd) {
+  rotate: 7deg;
+}
+[data-form='1'] .tile:nth-child(even) {
+  rotate: -7deg;
+}
+[data-form='2'] .tile {
+  rotate: 45deg;
+  scale: 0.8;
+}
+[data-form='3'] .tile:nth-child(odd) {
+  translate: 0 -5px;
+}
+[data-form='3'] .tile:nth-child(even) {
+  translate: 0 5px;
+}
+[data-form='4'] .tile:nth-child(3n) {
+  rotate: 11deg;
+  scale: 0.92;
+}
+[data-form='4'] .tile:nth-child(4n + 1) {
+  rotate: -13deg;
+  scale: 0.9;
+}
+[data-form='4'] .tile:nth-child(5n + 2) {
+  translate: 2px -3px;
+  rotate: 6deg;
+}
+[data-form='5'] .tile:nth-child(odd) {
+  scale: 0.82;
+}
+[data-form='6'] .tile:nth-child(4n + 1) {
+  translate: 0 -6px;
+  rotate: -8deg;
+}
+[data-form='6'] .tile:nth-child(4n + 3) {
+  translate: 0 6px;
+  rotate: 8deg;
+}
+[data-form='7'] .tile {
+  rotate: -9deg;
+  scale: 0.9;
+}
+[data-form='8'] .tile:nth-child(3n + 1) {
+  translate: -3px 0;
+  rotate: -10deg;
+}
+[data-form='8'] .tile:nth-child(3n) {
+  translate: 3px 0;
+  rotate: 10deg;
+}
+[data-form='9'] .tile:nth-child(3n + 2) {
+  scale: 0.76;
+  rotate: 45deg;
+}
+[data-form] .tile.sel {
+  scale: 1.1;
+}
+
+/* dancing tiles, on moving levels only */
+[data-dance]:not([data-dance='0']) .tile {
+  animation: 3s ease-in-out infinite;
+}
+[data-dance] .tile:nth-child(3n + 1) {
+  animation-delay: -1s;
+}
+[data-dance] .tile:nth-child(3n + 2) {
+  animation-delay: -2s;
+}
+[data-dance='1'] .tile {
+  animation-name: bob;
+}
+[data-dance='2'] .tile {
+  animation-name: wobble;
+}
+[data-dance='3'] .tile {
+  animation-name: breathe;
+}
+[data-dance='4'] .tile {
+  animation-name: hop;
+}
+[data-dance='5'] .tile {
+  animation-name: whirl;
+}
+[data-dance='6'] .tile {
+  animation-name: flip;
+}
+[data-dance='7'] .tile {
+  animation-name: jelly;
+}
+[data-dance='8'] .tile {
+  animation-name: circle;
+}
+[data-dance='9'] .tile {
+  animation-name: rattle;
+}
+[data-dance='10'] .tile {
+  animation-name: tumble;
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+@keyframes wobble {
+  25% {
+    transform: rotate(10deg);
+  }
+  75% {
+    transform: rotate(-10deg);
+  }
+}
+@keyframes breathe {
+  50% {
+    transform: scale(0.84);
+  }
+}
+@keyframes hop {
+  10% {
+    transform: translateY(-9px) scale(1.04);
+  }
+  20% {
+    transform: none;
+  }
+}
+@keyframes whirl {
+  0%,
+  65% {
+    transform: none;
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+@keyframes flip {
+  0%,
+  70% {
+    transform: none;
+  }
+  85% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes jelly {
+  25% {
+    transform: scale(1.1, 0.88);
+  }
+  50% {
+    transform: scale(0.9, 1.1);
+  }
+  75% {
+    transform: scale(1.04, 0.96);
+  }
+}
+@keyframes circle {
+  25% {
+    transform: translate(4px, -4px);
+  }
+  50% {
+    transform: translate(0, -7px);
+  }
+  75% {
+    transform: translate(-4px, -3px);
+  }
+}
+@keyframes rattle {
+  80% {
+    transform: none;
+  }
+  84% {
+    transform: rotate(9deg);
+  }
+  88% {
+    transform: rotate(-9deg);
+  }
+  92% {
+    transform: rotate(6deg);
+  }
+  96% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes tumble {
+  0%,
+  60% {
+    transform: none;
+  }
+  80% {
+    transform: perspective(200px) rotateX(180deg);
+  }
+  100% {
+    transform: perspective(200px) rotateX(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-dance] .tile {
+    animation: none !important;
+  }
+}
 .tile svg {
   display: block;
   width: 100%;
   height: 100%;
-  filter: hue-rotate(var(--hue, 0deg));
+  filter: var(--shift, none);
 }
 .tile.sel {
-  transform: scale(1.08);
-  z-index: 1;
+  scale: 1.1;
+  z-index: 2;
 }
 .tile .ghost {
   position: absolute;
@@ -112,7 +340,7 @@ button {
   position: absolute;
   inset: 0;
   border: 4px solid #fff;
-  border-radius: 10px;
+  border-radius: inherit;
   box-shadow: inset 0 0 0 2px #000;
 }
 .tile.empty {

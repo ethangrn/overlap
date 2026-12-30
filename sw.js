@@ -1,4 +1,4 @@
-const C = 'overlap-17';
+const C = 'overlap-19';
 const F = [
   './',
   'index.html',
@@ -6,6 +6,8 @@ const F = [
   'engine.js',
   'art.js',
   'themes.js',
+  'motion.js',
+  'pictures.js',
   'levels.js',
   'map.js',
   'game.js',

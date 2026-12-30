@@ -68,10 +68,13 @@ function layout() {
   const css = document.documentElement.style;
   set = levelSet(s.level);
   // designs keep their own colors for the first 100 levels, then shift
-  css.setProperty('--hue', ((Math.floor((s.level - 1) / 100) * 47) % 360) + 'deg');
+  const hue = (Math.floor((s.level - 1) / 100) * 47) % 360;
+  css.setProperty('--shift', hue ? `hue-rotate(${hue}deg)` : 'none');
   css.setProperty('--bg', PAGES[(s.level - 1) % PAGES.length]);
   css.setProperty('--c', g.c);
   css.setProperty('--r', g.c / g.r);
+  const { form, dance } = boardStyle(s.level);
+  Object.assign(board.dataset, { shape: tileShape(s.level), form, dance });
   board.replaceChildren(
     ...range(g.n).map((i) => {
       const b = document.createElement('button');

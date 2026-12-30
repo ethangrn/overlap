@@ -20,6 +20,8 @@ Open the link in Safari, tap Share, then Add to Home Screen.
 - `art.js`: small SVG drawing helpers
 - `themes.js`: hand-made design sets
 - `levels.js`: the design for each of the 100 levels
+- `motion.js`: how each moving level moves
+- `pictures.js`: the little pictures, ten per world
 - `map.js`: the level map and its ten worlds
 - `sw.js`: offline support
 - `manifest.webmanifest`: app name, colors and icon
